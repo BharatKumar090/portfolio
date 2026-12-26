@@ -482,12 +482,15 @@ footer{border-top:1px solid var(--line);padding:34px 0 42px;color:var(--muted);
       <h3>Send me a message</h3>
       <label for="name">Your name</label>
       <input id="name" name="name" required placeholder="Your name" autocomplete="name">
+      <label for="email">Your email</label>
+      <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
       <label for="subject">Subject</label>
       <input id="subject" name="subject" required placeholder="Internship opportunity">
       <label for="message">Message</label>
       <textarea id="message" name="message" rows="5" required placeholder="Write your message..."></textarea>
-      <button class="btn primary" type="submit" style="width:100%">Send via email →</button>
-      <p class="form-note">This opens your email app with the message ready to send to me.</p>
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+      <button class="btn primary" type="submit" id="sendBtn" style="width:100%">Send message →</button>
+      <p class="form-note" id="formStatus" role="status">Your message goes directly to my inbox — no email app needed.</p>
     </form>
   </div>
 </section>
@@ -592,14 +595,39 @@ if(matchMedia('(hover:hover)').matches){
   card.addEventListener('mouseleave',()=>card.style.transform='');
 }
 
-/* contact form -> visitor's email app */
-document.getElementById('contactForm').onsubmit=e=>{
+/* contact form -> sends directly to Bharat's inbox via FormSubmit */
+document.getElementById('contactForm').onsubmit=async e=>{
   e.preventDefault();
+  const btn=document.getElementById('sendBtn'),status=document.getElementById('formStatus');
   const name=document.getElementById('name').value.trim();
+  const email=document.getElementById('email').value.trim();
   const subject=document.getElementById('subject').value.trim();
   const message=document.getElementById('message').value.trim();
-  location.href='mailto:bharatkumar84089@gmail.com?subject='+encodeURIComponent(subject)+
-    '&body='+encodeURIComponent('Hi Bharat,\n\n'+message+'\n\nFrom: '+name);
+  if(document.getElementById('website').value)return; /* honeypot: silently drop bots */
+  btn.disabled=true;btn.textContent='Sending…';
+  status.textContent='Sending your message…';
+  try{
+    const res=await fetch('https://formsubmit.co/ajax/bharatkumar84089@gmail.com',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        name:name,email:email,subject:subject,message:message,
+        _subject:'Portfolio message: '+subject,
+        _replyto:email,_template:'table',_captcha:'false'
+      })
+    });
+    const data=await res.json().catch(()=>({}));
+    if(res.ok&&(data.success===true||data.success==='true')){
+      status.textContent='✅ Message sent! Thank you, '+name.split(' ')[0]+' — I will reply to '+email+' soon.';
+      e.target.reset();
+    }else{throw new Error(data.message||'send failed');}
+  }catch(err){
+    status.innerHTML='⚠️ Direct sending did not work. Please email me at '+
+      '<a href="mailto:bharatkumar84089@gmail.com?subject='+encodeURIComponent(subject)+
+      '&body='+encodeURIComponent('Hi Bharat,\n\n'+message+'\n\nFrom: '+name+' ('+email+')')+
+      '" style="color:var(--brand);font-weight:800">bharatkumar84089@gmail.com</a> instead.';
+  }
+  btn.disabled=false;btn.textContent='Send message →';
 };
 
 document.getElementById('year').textContent=new Date().getFullYear();
