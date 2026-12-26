@@ -1,6 +1,6 @@
 # Bharat Sodha — Portfolio
 
-Personal portfolio website of **Bharat Sodha**, MCA student at LJ Institute of Computer Applications, Ahmedabad, and aspiring full-stack developer.
+Personal portfolio website of **Bharat Sodha**, MCA student at LJ Institute of Computer Applications, Ahmedabad, and aspiring Python developer.
 
 🌐 **Live:** https://bharatkumar090.github.io/portfolio/
 
